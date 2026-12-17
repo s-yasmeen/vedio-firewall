@@ -1,8 +1,8 @@
-name: TAPF-MIN smoke test
+name: TSMF smoke test
 
 on:
   push:
-    branches: [main, tapf-min-research]
+    branches: [main, tapf-min-research, tsmf-full-cremad-validation]
   pull_request:
     branches: [main]
 
