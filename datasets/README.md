@@ -1,28 +1,43 @@
-# Dataset protocol
+# TSMF dataset protocol
 
-TAPF-MIN does not redistribute biometric datasets from this repository.
+TSMF does not redistribute biometric datasets from this repository.
 
-## Primary benchmark: CREMA-D
+## Primary benchmark: CREMA-D video
 
-Purpose: same-video evaluation of actor identity leakage and facial-emotion utility.
+Official project: https://github.com/CheyneyComputerScience/CREMA-D  
+Official mirror: https://gitlab.com/cs-cooper-lab/crema-d-mirror
 
-Required protocol:
-- retain actor ID from the filename/metadata;
-- use subject-disjoint train/validation/test partitions;
-- never allow one actor to occur in multiple splits;
-- evaluate the exact same clips under Original, Blur, Pixelation, Static TAPF, Adaptive TAPF and TAPF-MIN;
-- report per-method identity leakage and emotion utility.
+CREMA-D contains 7,442 original audiovisual clips from 91 actors, with six emotion labels, 12 sentence prompts and four intensity levels. The complete Git LFS checkout is approximately 7.55 GB.
 
-Official project repository: CheyneyComputerScience/CREMA-D on GitHub. Review its license and data terms before use.
+The official project asks users who access its GitHub repository to complete its dataset-user registration form. Follow the current official access instructions and review the ODbL database license and DbCL content license before use. Attribute the dataset appropriately.
 
-## External privacy benchmark: LFW
+Important: a ZIP download may contain Git LFS pointer stubs rather than playable video. Use a Git LFS clone and verify that video files are hydrated (the pipeline excludes files <=1,000 bytes).
 
-Purpose: independent face-verification/privacy evaluation. Use an established LFW protocol or clearly document any custom subject-disjoint protocol. Do not tune privacy thresholds on the final test identities.
+### Local layout
 
-## External utility benchmark: FER+ / FER2013
+```text
+CREMA-D/
+  VideoFlash/
+    1001_DFA_ANG_XX.flv
+    ...
+  VideoDemographics.csv
+  ...
+```
 
-Purpose: independent facial-expression utility evaluation. FER+ supplies improved annotations but not the original FER2013 images; obtain the image data through an authorized source and respect its terms.
+### TSMF protocol
 
-## Publication rule
+- Include all 12 sentence prompts, six emotions and four intensity levels.
+- Use subject-disjoint folds for task-model training and evaluation.
+- For identity attacks, use distinct clips for attacker training and testing while preserving a closed-set known-identity threat model; report this explicitly.
+- Test repeated-release budgets of 2, 4 and 8 observations, using non-overlapping release groups.
+- Report detection failures and unreadable clips separately; never interpret them as privacy success.
+- Evaluate Original, Blur, Pixelation, Static TAPF baseline, identity-suppression baseline and TSMF candidate representations on identical source clips.
 
-A dataset being publicly downloadable does not mean its biometric samples should be copied into this repository. Store only scripts, manifests, hashes/splits where permitted, and derived aggregate metrics that do not expose participant biometric media.
+## External benchmarks
+
+- **LFW** — independent face-verification/privacy evaluation, with a documented protocol.
+- **FER+ / FER2013** — independent expression-utility evaluation. Obtain images through an authorized source and respect their terms.
+
+## Data handling
+
+Do not commit full biometric datasets, raw face crops, embeddings or intermediate biometric features to this repository. Store code, approved manifests, hashes/split identifiers where permitted, and non-identifying aggregate metrics only.
