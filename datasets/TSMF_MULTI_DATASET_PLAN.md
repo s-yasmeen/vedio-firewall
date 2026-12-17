@@ -18,7 +18,7 @@ This plan separates datasets that can support **both identity-risk and task-util
 ## Recommended acquisition order
 
 ### Tier 1 — implement next
-1. **RAVDESS video-only**: actor-labelled, compact enough for a second controlled benchmark, and useful for testing whether the current transform generalizes beyond CREMA-D.
+1. **RAVDESS video-only speech subset**: actor-labelled, 1,440 target clips (60 per actor), selected from the 24 per-actor speech archives by retaining modality 02 and channel 01. The repository now includes `datasets/download_ravdess.py` and `datasets/clean_ravdess.py` for checksum-verified acquisition, filename parsing, media validation, rejection logs and actor-disjoint manifests.
 2. **Oulu-CASIA VIS**: subject-labelled videos; use VIS first, then NIR as a modality-shift experiment if licensing and format permit.
 3. **Aff-Wild2**: request access and inspect annotation metadata. Use as the primary external in-the-wild utility benchmark; enable identity evaluation only if stable subject IDs and permitted use are confirmed.
 
