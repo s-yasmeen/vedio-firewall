@@ -91,6 +91,11 @@ def main():
                 bad = zf.testzip()
                 if bad:
                     raise RuntimeError(f"Corrupt ZIP member in {name}: {bad}")
+                base = target.resolve()
+                for member in zf.infolist():
+                    resolved = (target / member.filename).resolve()
+                    if resolved != base and base not in resolved.parents:
+                        raise RuntimeError(f"Unsafe ZIP member path in {name}: {member.filename}")
                 zf.extractall(target)
             extracted = str(target)
         report.append({"file": name, "bytes": dest.stat().st_size, "status": status, "extracted_to": extracted})
