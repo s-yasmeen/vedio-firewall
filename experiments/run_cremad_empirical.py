@@ -1,6 +1,6 @@
-"""Actor-disjoint CREMA-D video benchmark for TAPF-MIN.
+"""Actor-disjoint CREMA-D video benchmark for TSMF.
 
-Bounded DFA subset. Measures emotion utility, frame/sequence identity leakage, temporal
+Full CREMA-D filename coverage. Measures emotion utility, frame/sequence identity leakage, temporal
 leakage, and processing latency. The HOG attacker remains a lightweight baseline; modern
 FaceNet/ArcFace experiments are separate. Outputs include conservative bootstrap bounds
 for the deployment gate. No result is clinical validation.
@@ -92,7 +92,7 @@ def risk_from_auc(auc): return float(np.clip((auc-.5)/.5,0,1))
 
 def run(root, train_actors=16, seed=42):
     root=Path(root); files=[]; skipped_pointers=0
-    for p in sorted(root.glob("*.flv")):
+    for p in sorted(root.rglob("*.flv")):
         m=NAME_RE.match(p.name)
         if not m: continue
         if p.stat().st_size<=MIN_REAL_VIDEO_BYTES: skipped_pointers+=1; continue
