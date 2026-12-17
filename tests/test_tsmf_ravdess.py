@@ -3,21 +3,27 @@ from pathlib import Path
 from datasets.clean_ravdess import actor_splits, parse_name
 
 
-def test_ravdess_filename_parser_accepts_video_only_speech():
-    row, reason = parse_name(Path("02-01-06-01-02-01-12.mp4"))
+def _named_file(tmp_path, filename):
+    path = tmp_path / filename
+    path.write_bytes(b"test-video-placeholder")
+    return path
+
+
+def test_ravdess_filename_parser_accepts_video_only_speech(tmp_path):
+    row, reason = parse_name(_named_file(tmp_path, "02-01-06-01-02-01-12.mp4"))
     assert reason is None
     assert row["actor_id"] == "12"
     assert row["emotion"] == "fearful"
     assert row["intensity"] == "normal"
 
 
-def test_ravdess_filename_parser_rejects_audio_visual_and_song():
-    assert parse_name(Path("01-01-06-01-02-01-12.mp4"))[1] == "not_video_only_modality"
-    assert parse_name(Path("02-02-06-01-02-01-12.mp4"))[1] == "not_speech_channel"
+def test_ravdess_filename_parser_rejects_audio_visual_and_song(tmp_path):
+    assert parse_name(_named_file(tmp_path, "01-01-06-01-02-01-12.mp4"))[1] == "not_video_only_modality"
+    assert parse_name(_named_file(tmp_path, "02-02-06-01-02-01-12.mp4"))[1] == "not_speech_channel"
 
 
-def test_ravdess_filename_parser_rejects_invalid_strong_neutral():
-    assert parse_name(Path("02-01-01-02-02-01-12.mp4"))[1] == "invalid_strong_neutral_condition"
+def test_ravdess_filename_parser_rejects_invalid_strong_neutral(tmp_path):
+    assert parse_name(_named_file(tmp_path, "02-01-01-02-02-01-12.mp4"))[1] == "invalid_strong_neutral_condition"
 
 
 def test_actor_splits_are_disjoint_and_cover_small_and_full_sets():
