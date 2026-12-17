@@ -1,4 +1,4 @@
-"""TAPF-MIN privacy/utility disclosure-spectrum benchmark on CREMA-D.
+"""TSMF privacy/utility disclosure-spectrum benchmark on CREMA-D.
 
 This experiment asks how identity leakage changes as the released object is reduced from
 motion features to task-only outputs. It is deliberately adversarial: each released
@@ -140,7 +140,7 @@ def quantize_probabilities(P, levels):
 def run(root, folds=5, seed=42):
     root = Path(root)
     files = []
-    for p in sorted(root.glob("*.flv")):
+    for p in sorted(root.rglob("*.flv")):
         m = NAME_RE.match(p.name)
         if m and p.stat().st_size > MIN_REAL_VIDEO_BYTES:
             files.append((p, m.group(1), m.group(2).upper()))
@@ -220,7 +220,7 @@ def run(root, folds=5, seed=42):
             frontier.append(a["representation"])
 
     result = {
-        "dataset": "CREMA-D bounded DFA subset",
+        "dataset": "CREMA-D full video corpus (all sentence prompts and intensity levels)",
         "clips": len(files), "actors": len(actors), "emotion_classes": classes.tolist(),
         "utility_protocol": f"{folds}-fold actor-disjoint out-of-fold task prediction",
         "privacy_protocol": "clip-disjoint closed-set identity inference with LogisticRegression, RBF-SVM and RandomForest; worst AUC reported",
