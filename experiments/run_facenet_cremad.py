@@ -1,4 +1,4 @@
-"""Bounded FaceNet sequence attack on hydrated CREMA-D clips.
+"""FaceNet sequence attack on the full hydrated CREMA-D video corpus.
 
 Threat model: MTCNN localizes the face on the original sampled frame to obtain a stable
 face ROI. The same ROI is transformed at alpha in {0, .5, 1.0} and embedded by a
@@ -99,17 +99,17 @@ def auc_available(X, labels, ps):
     return float(roc_auc_score([y for _,y in valid],[s for s,_ in valid])),len(valid)
 
 
-def run(root,max_actors=12,seed=42):
+def run(root,max_actors=0,seed=42):
     root=Path(root)
     files=[]
     actor_order=[]
-    for p in sorted(root.glob('*.flv')):
+    for p in sorted(root.rglob('*.flv')):
         m=NAME_RE.match(p.name)
         if not m or p.stat().st_size<=MIN_REAL_VIDEO_BYTES: continue
         actor=m.group(1)
         if actor not in actor_order: actor_order.append(actor)
-        if actor in actor_order[:max_actors]: files.append((p,actor,m.group(2)))
-    allowed=set(actor_order[:max_actors])
+        if not max_actors or actor in actor_order[:max_actors]: files.append((p,actor,m.group(2)))
+    allowed=set(actor_order if not max_actors else actor_order[:max_actors])
     files=[r for r in files if r[1] in allowed]
     if len(allowed)<8 or len(files)<48: raise RuntimeError(f'insufficient hydrated subset actors={len(allowed)} clips={len(files)}')
 
@@ -140,5 +140,5 @@ def run(root,max_actors=12,seed=42):
     return results
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(); ap.add_argument('root'); ap.add_argument('--max-actors',type=int,default=12)
+    ap=argparse.ArgumentParser(); ap.add_argument('root'); ap.add_argument('--max-actors',type=int,default=0,help='0 = all actors')
     args=ap.parse_args(); run(args.root,args.max_actors)
