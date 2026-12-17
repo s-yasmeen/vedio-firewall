@@ -58,3 +58,37 @@ This plan separates datasets that can support **both identity-risk and task-util
 ## Important scope distinction
 
 A larger number of clips is not automatically a stronger privacy evaluation. The critical dimensions are independent subjects, multiple recordings per subject, varied sessions/conditions, stable identity labels, and enough distinct releases to test cumulative leakage. The multi-dataset design should increase diversity in those dimensions rather than merely inflate frame counts.
+
+
+## Acquisition, cleaning and integration gate
+
+The project must not begin the expanded TSMF benchmark until all eight dataset rows have an explicit disposition: downloaded and verified, access requested/approved, or unavailable with a documented reason. Never mark a dataset as integrated merely because its download script exists.
+
+| Dataset | Acquisition route / gate | Cleaning and integration gate |
+|---|---|---|
+| CREMA-D | Official repository requires Git LFS for hydrated media; confirm the full video files are present rather than LFS pointer stubs. | Run `datasets/cremad_manifest.py`; verify actor-disjoint splits and expected coverage. |
+| RAVDESS | Official Zenodo record; downloader verifies archive checksums. Published dataset terms include CC BY-NC-SA 4.0. | Run `datasets/clean_ravdess.py`; inspect audit and rejected-file report. |
+| Aff-Wild2 | Access request and applicable EULA required; do not assume public direct download. | Verify official annotation package, video-to-subject mapping, and label availability before enabling identity evaluation. |
+| Oulu-CASIA | Confirm the exact VIS/NIR release, access conditions, and subject metadata with the dataset provider before acquisition. | Build a release-specific parser; preserve VIS/NIR as separate modality metadata. |
+| MAFW | Signed academic EULA and provider approval required; non-commercial research use only and redistribution is prohibited. | Parse the released annotations; use task utility unless stable subject IDs are explicitly supplied and authorized. |
+| CK+ | Access request and EULA approval through the official distribution portal. | Preserve sequence and subject IDs; verify subject-disjoint partitions. |
+| 4DFAB | Current iBUG resource page does not provide a direct download link; provider contact/access confirmation is required. | Dedicated 3D-mesh/sequence adapter; do not force into the 2D-video preprocessing path. |
+| BP4D+ | Provider/COVE access route; approximately 10 TB, so obtain approval and confirm storage/compute before acquisition. | Dedicated multimodal adapter; retain synchronized modality and subject metadata. |
+
+### Common manifest integration
+
+The metadata-only integration utility is `datasets/integrate_tsmf_manifests.py`. It combines cleaned dataset manifests into a common index while preserving every source row in `native_metadata_json`; it does not copy media or embeddings.
+
+After each dataset-specific cleaner has produced its manifest, run:
+
+```bash
+python datasets/integrate_tsmf_manifests.py
+```
+
+The utility writes `data/processed/tsmf_integrated_manifest.csv` and `data/processed/tsmf_dataset_integration_audit.json`. Use `--require-all` for the final readiness gate; it exits with an error if any of the eight expected manifests is missing or empty:
+
+```bash
+python datasets/integrate_tsmf_manifests.py --require-all
+```
+
+Current implementation status: the common integration adapter is implemented for CREMA-D and RAVDESS. The remaining six datasets still require dataset-specific acquisition approval/release inspection and cleaners. No dataset media has been downloaded by the remote development environment. Keep all raw archives, video, 3D meshes, face crops and embeddings outside GitHub.
