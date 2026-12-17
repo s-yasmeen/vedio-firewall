@@ -19,7 +19,7 @@ from sklearn.metrics import roc_auc_score
 from facenet_pytorch import MTCNN, InceptionResnetV1, fixed_image_standardization
 from tapf.transforms import static_tapf
 
-NAME_RE = re.compile(r"^(\d{4})_DFA_(ANG|DIS|FEA|HAP|NEU|SAD)_XX\.flv$", re.I)
+NAME_RE = re.compile(r"^(\d{4})_(?:IEO|TIE|IOM|IWW|TAI|MTI|IWL|ITH|DFA|ITS|TSI|WSI)_(ANG|DIS|FEA|HAP|NEU|SAD)_(?:LO|MD|HI|XX)\.flv$", re.I)
 ALPHAS = [0.0, 0.5, 1.0]
 MIN_REAL_VIDEO_BYTES = 1000
 
