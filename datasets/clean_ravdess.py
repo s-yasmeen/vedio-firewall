@@ -21,12 +21,20 @@ MIN_BYTES = 10_000
 
 
 def actor_splits(actor_ids: list[str]) -> dict[str, str]:
-    """Deterministic 16/4/4 actor split; no actor can cross partitions."""
+    """Deterministic actor-disjoint split, including small smoke-test subsets."""
     ordered = sorted(actor_ids, key=lambda x: hashlib.sha256(x.encode()).hexdigest())
-    return {
-        actor: ("train" if i < 16 else "validation" if i < 20 else "test")
-        for i, actor in enumerate(ordered)
-    }
+    n = len(ordered)
+    if n < 3:
+        raise ValueError("At least three distinct actors are required for train/validation/test splits")
+    n_train = max(1, round(n * 2 / 3))
+    n_test = max(1, round(n / 6))
+    n_val = n - n_train - n_test
+    if n_val < 1:
+        n_train, n_val, n_test = n - 2, 1, 1
+    splits = {}
+    for i, actor in enumerate(ordered):
+        splits[actor] = "train" if i < n_train else "validation" if i < n_train + n_val else "test"
+    return splits
 
 
 def parse_name(path: Path):
