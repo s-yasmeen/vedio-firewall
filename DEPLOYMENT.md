@@ -1,47 +1,49 @@
-# TAPF-MIN Deployment Runbook
+# TSMF deployment and evaluation runbook
 
 ## Status
-This repository is a deployment-hardened research system, not a regulated clinical product.
+
+TSMF is an algorithm-development and research-validation system, not a regulated clinical product.
 
 ## Architecture
-1. Raw video is processed on the patient/edge device.
-2. A task-conditioned representation is selected. Prefer derived representations such as action units, motion features, physiological signals, or cancelable templates over human-viewable video.
-3. Independent identity attackers and the task evaluator produce measured evidence.
-4. Confidence bounds, temporal risk, freshness, and latency are checked.
-5. The release service returns RELEASE or BLOCK and emits a signed Privacy-Utility Attestation.
 
-## Required production configuration
-- `TAPF_API_KEY`: bearer credential for `/v2/release/evaluate`.
-- `TAPF_ATTESTATION_SECRET`: signing secret. Replace local HMAC secret management with an HSM/KMS-backed signing service for production.
-- `TAPF_ATTESTATION_KEY_ID`: auditable key identifier.
-
-`/healthz` is liveness. `/readyz` is deployment readiness and returns 503 if authentication/signing are not configured.
-
-## Recommended runtime
-- Edge: ONNX Runtime adapter (`requirements-edge.txt`) with device-specific execution provider benchmarked on target hardware.
-- Release service: containerized FastAPI service. It does not accept raw biometric frames.
-- TLS, WAF/API gateway, rate limits, centralized audit logging, KMS/HSM, and distributed replay/idempotency storage belong in the hosting platform.
+1. Process raw video as close to the source as practical.
+2. Select a task-conditioned candidate representation.
+3. Evaluate identity leakage using independent attackers.
+4. Evaluate task utility on actor-disjoint held-out subjects.
+5. Estimate cumulative leakage across prior and proposed releases.
+6. Check confidence bounds, temporal risk, freshness and latency.
+7. Return RELEASE, RESTRICT or BLOCK and emit a privacy–utility attestation.
 
 ## Release evidence
-Production should use `/v2/release/evaluate`, not the legacy point-estimate endpoint. Each operating point must contain identity risk and its upper confidence bound, utility and its lower confidence bound, temporal risk and its upper bound, p95-equivalent latency evidence, evaluator identity, and sample count.
 
-The controller releases only when all conservative constraints pass. Evidence must be freshly measured and generated under the deployed model versions/threat model.
+Every operating point must include:
+- Identity attack metric and upper confidence bound.
+- Task utility and lower confidence bound.
+- Repeated-release/temporal attack metric and upper confidence bound.
+- Latency evidence.
+- Evaluator/model identifiers.
+- Sample and actor counts.
+- Dataset and split identifiers.
+
+The controller must fail closed if evidence is missing, invalid, stale or outside the configured gates.
 
 ## Current empirical warning
-The present Static TAPF visual transform is not deployment-eligible: CREMA-D FaceNet experiments show sequence identity remains highly separable after the current transform. The system must therefore prefer minimum-disclosure derived representations and BLOCK protected-video release until a transform passes the configured attacker ensemble.
 
-## Pre-production acceptance gates
-- Core and deployment CI green.
-- Container starts as non-root and `/readyz` is green with secrets configured.
-- Independent attacker ensemble includes at least two modern face recognizers.
-- Subject-disjoint task utility validated on the intended task and population.
-- Confidence bounds calibrated on held-out validation data.
-- Target-device p50/p95/p99 latency, memory, power, thermal, and FPS benchmark completed.
-- Cancelable authentication EER/TAR@FAR, revocability, unlinkability, and inversion-resistance protocol completed.
-- External security review/penetration test completed.
-- Clinical validation and regulatory/privacy approvals completed when used for healthcare decision-making.
+The existing static visual transformation is not considered deployment-eligible. Earlier CREMA-D FaceNet experiments indicated that sequence identity remained highly separable after the current transform. Prefer task-sufficient derived representations and block release until the configured attacker ensemble passes.
 
-## Deployment decision vocabulary
-- `RELEASE`: all configured empirical constraints satisfied.
-- `BLOCK`: one or more required constraints failed.
-- `UNVERIFIED`: allowed only in non-production research policy; production must remain fail-closed.
+## Pre-deployment requirements
+
+- Full-corpus CREMA-D dataset audit and reproducible actor-disjoint evaluation.
+- At least two independent modern face-recognition attackers.
+- Repeated-release aggregation tests at budgets 2, 4 and 8.
+- Calibrated confidence bounds on held-out data.
+- Target-device latency, memory, power, thermal and FPS benchmarks.
+- External security review.
+- Separate ethical, privacy and clinical validation before any healthcare use.
+
+## Decision vocabulary
+
+- `RELEASE`: all configured empirical constraints are satisfied.
+- `RESTRICT`: a less revealing output is available and passes all constraints.
+- `BLOCK`: one or more required constraints fail.
+- `UNVERIFIED`: evidence is incomplete; production policy must treat this as BLOCK.
