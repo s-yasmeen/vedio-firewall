@@ -1,4 +1,4 @@
-"""TAPF-MIN identity-suppression sweep on CREMA-D.
+"""TSMF identity-suppression sweep on CREMA-D.
 
 This experiment learns identity-bearing directions only from each actor-disjoint training fold,
 removes a tunable fraction of those directions, trains the task model on the suppressed
@@ -83,7 +83,7 @@ def crossfit_posteriors(X, actor, emotion, folds, strength, rank, seed):
 def run(root, folds=5, seed=42):
     root = Path(root)
     files = []
-    for p in sorted(root.glob("*.flv")):
+    for p in sorted(root.rglob("*.flv")):
         m = NAME_RE.match(p.name)
         if m and p.stat().st_size > MIN_REAL_VIDEO_BYTES:
             files.append((p, m.group(1), m.group(2).upper()))
@@ -151,7 +151,7 @@ def run(root, folds=5, seed=42):
     eligible = [r for r in rows if r["privacy_gate_upper_ci_le_0_60"] and r["utility_gate_lower_ci_ge_0_20"]]
 
     result = {
-        "dataset": "CREMA-D bounded DFA subset",
+        "dataset": "CREMA-D full video corpus (all sentence prompts and intensity levels)",
         "clips": len(files), "actors": len(actors),
         "method": "cross-fitted identity-subspace suppression followed by task-only posterior release",
         "scientific_note": "This is a linear identity-suppression baseline, not yet a neural gradient-reversal encoder.",
