@@ -22,7 +22,7 @@ from sklearn.svm import SVC
 
 from tapf.minimum_representation import read_motion_clip
 
-NAME_RE = re.compile(r"^(\d{4})_DFA_(ANG|DIS|FEA|HAP|NEU|SAD)_XX\.flv$", re.I)
+NAME_RE = re.compile(r"^(\d{4})_(?:IEO|TIE|IOM|IWW|TAI|MTI|IWL|ITH|DFA|ITS|TSI|WSI)_(ANG|DIS|FEA|HAP|NEU|SAD)_(?:LO|MD|HI|XX)\.flv$", re.I)
 MIN_REAL_VIDEO_BYTES = 1000
 
 
