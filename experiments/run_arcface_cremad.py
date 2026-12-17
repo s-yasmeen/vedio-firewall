@@ -1,4 +1,4 @@
-"""Bounded ArcFace-family sequence attack using InsightFace on hydrated CREMA-D clips.
+"""ArcFace-family sequence attack using InsightFace on the full hydrated CREMA-D video corpus.
 
 Detection failures are reported and never interpreted as privacy success. This experiment
 is optional because pretrained model assets have separate licensing/usage terms.
@@ -59,15 +59,15 @@ def auc_available(X, ps):
     return float(roc_auc_score([y for _,y in valid],[s for s,_ in valid])),len(valid)
 
 
-def run(root,max_actors=8,seed=42,model_name='buffalo_l'):
+def run(root,max_actors=0,seed=42,model_name='buffalo_l'): 
     root=Path(root); files=[]; actor_order=[]
-    for p in sorted(root.glob('*.flv')):
+    for p in sorted(root.rglob('*.flv')):
         m=NAME_RE.match(p.name)
         if not m or p.stat().st_size<=MIN_REAL_VIDEO_BYTES: continue
         actor=m.group(1)
         if actor not in actor_order: actor_order.append(actor)
-        if actor in actor_order[:max_actors]: files.append((p,actor,m.group(2)))
-    allowed=set(actor_order[:max_actors]); files=[r for r in files if r[1] in allowed]
+        if not max_actors or actor in actor_order[:max_actors]: files.append((p,actor,m.group(2)))
+    allowed=set(actor_order if not max_actors else actor_order[:max_actors]); files=[r for r in files if r[1] in allowed]
     if len(allowed)<6 or len(files)<36: raise RuntimeError(f'insufficient hydrated subset actors={len(allowed)} clips={len(files)}')
     attacker=InsightFaceAttacker(InsightFaceConfig(model_name=model_name))
     labels=[a for _,a,_ in files]; ps=make_pairs(labels,seed=seed); results=[]
@@ -90,5 +90,5 @@ def run(root,max_actors=8,seed=42,model_name='buffalo_l'):
     return results
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(); ap.add_argument('root'); ap.add_argument('--max-actors',type=int,default=8); ap.add_argument('--model-name',default='buffalo_l')
+    ap=argparse.ArgumentParser(); ap.add_argument('root'); ap.add_argument('--max-actors',type=int,default=0,help='0 = all actors'); ap.add_argument('--model-name',default='buffalo_l')
     a=ap.parse_args(); run(a.root,a.max_actors,model_name=a.model_name)
